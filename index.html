@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>國小英文單字口說測驗</title>
+<meta name="claude:search" content="An elementary-school English vocabulary speaking quiz with ten quizzes of twenty words each. Students read an example sentence, tap buttons to hear the sentence and the word spoken aloud, then tap the microphone to say the word or sentence and get instant correct or try-again feedback. Bright classroom flashcard look with a quiz picker and a progress strip; also called a pronunciation drill or phonics practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8e7,#14182b);--ink:light-dark(#1d2340,#f3f1ea);--mut:light-dark(#5a6180,#a9aec7);
+--blue:light-dark(#2f5bff,#5b7fff);--blueInk:#fff;--sun:#ffcf33;--card:light-dark(#ffffff,#1e2440);
+--line:light-dark(#e6dcc3,#323a5e);--ok:light-dark(#11865a,#3bd49a);--no:light-dark(#d93a3a,#ff7a7a);--hl:light-dark(#fff0a8,#5a4a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:Fredoka,"Noto Sans TC",system-ui,sans-serif}
+header{background:var(--blue);color:var(--blueInk);padding:20px 16px 22px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 4px;font-weight:700}
+header p{margin:0 0 14px;opacity:.92}
+.picker{display:flex;flex-wrap:wrap;gap:8px}
+.picker button{min-width:44px;height:44px;padding:0 14px;border-radius:22px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:600 17px Fredoka,sans-serif;cursor:pointer}
+.picker button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#1d2340}
+.picker button .d{font-size:12px;margin-inline-start:4px}
+main{padding:20px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.bar b{font-size:18px}
+.opts{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:15px}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--blue)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,36px);box-shadow:0 6px 0 var(--line)}
+.tag{display:inline-block;background:var(--sun);color:#1d2340;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+.word{font-size:clamp(40px,9vw,72px);line-height:1.05;margin:14px 0 2px;font-weight:700}
+.zh{color:var(--mut);font-size:18px}
+.sent{font-size:clamp(24px,4.6vw,36px);line-height:1.3;margin:22px 0 6px;font-weight:500}
+.sent mark{background:var(--hl);color:inherit;border-radius:8px;padding:0 6px}
+.sent .blank{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--blue);color:transparent}
+.szh{color:var(--mut);font-size:17px;margin-bottom:18px}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.btns button,.nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px "Noto Sans TC",sans-serif;cursor:pointer;padding:6px 12px}
+.btns button svg{width:24px;height:24px;flex:none}
+.btns .mic{background:var(--blue);border-color:var(--blue);color:#fff}
+.btns .mic.on{background:var(--no);border-color:var(--no);animation:p 1s infinite}
+@keyframes p{50%{transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){.btns .mic.on{animation:none}}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.spell{margin:0 0 16px}.spell label{display:block;font-weight:700;margin-bottom:6px}
+.srow{display:flex;gap:8px}.srow input{flex:1;font:600 22px Fredoka,"Noto Sans TC",sans-serif;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+.srow input:focus{outline:3px solid var(--sun);border-color:var(--blue)}
+.srow input.ok{border-color:var(--ok)}.srow input.no{border-color:var(--no)}
+.srow button{min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:600 17px "Noto Sans TC",sans-serif;cursor:pointer}
+.fb{margin-top:16px;min-height:64px;border-radius:16px;padding:12px 16px;font-size:18px;background:var(--bg);border:2px dashed var(--line)}
+.fb.ok{border:2px solid var(--ok);color:var(--ok)}
+.fb.no{border:2px solid var(--no);color:var(--no)}
+.fb .heard{display:block;color:var(--mut);font-size:15px}
+.fb .w{display:inline-block;margin-inline-end:6px;font-family:Fredoka,sans-serif}
+.fb .w.y{color:var(--ok)}.fb .w.n{color:var(--no);text-decoration:underline wavy}
+.nav{display:flex;gap:10px;margin-top:16px}.nav button{flex:1}
+.nav .next{background:var(--sun);border-color:var(--sun);color:#1d2340}
+.rate{display:flex;align-items:center;gap:8px}
+.rate select{font:16px inherit;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
+h2{font-size:22px;margin:28px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.grid button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Fredoka,"Noto Sans TC",sans-serif;cursor:pointer;text-align:start;padding:6px 10px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.grid button.cur{border-color:var(--blue)}
+.grid button .s{font-size:14px}
+.grid button.ok .s{color:var(--ok)}.grid button.no .s{color:var(--no)}
+.score{font-size:18px}.score strong{font-size:28px;color:var(--blue)}
+.note{color:var(--mut);font-size:14px;margin-top:22px}
+.small{font-size:14px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.who label{font-weight:700}
+.who input{font:600 18px Fredoka,"Noto Sans TC",sans-serif;min-height:44px;border-radius:12px;border:2px solid #fff;padding:0 12px;width:min(260px,100%);background:#fff;color:#1d2340}
+.who input.need{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}
+.rep{margin-top:18px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.rep pre{white-space:pre-wrap;font:15px/1.5 "Noto Sans TC",monospace;background:var(--bg);border-radius:12px;padding:12px;margin:10px 0}
+.rep .row{display:flex;flex-wrap:wrap;gap:10px}
+.rep .row a,.rep .row button,.send{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:600 16px "Noto Sans TC",sans-serif;cursor:pointer;text-decoration:none}
+.rep .row button.alt{background:transparent;color:var(--blue)}
+.reset{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:14px inherit;min-height:44px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>國小英文單字口說測驗</h1>
+<p>200 個核心單字，分成 10 份測驗，每份 20 字、不重複。聽發音，再按麥克風唸出來。</p>
+<div class="who"><label for="name">英文名字 English name</label><input id="name" class="en" autocomplete="off" placeholder="例如 Amy" maxlength="40"></div>
+<div class="picker" id="picker" role="group" aria-label="選擇測驗"></div>
+</div></header>
+<main class="wrap">
+<div class="bar">
+<b id="pos">第 1 題 / 20</b>
+<div class="opts">
+<label class="rate">語速 <select id="rate"><option value="0.6">慢</option><option value="0.85" selected>正常</option><option value="1">快</option></select></label>
+</div>
+</div>
+<section class="card" aria-live="polite">
+<span class="tag" id="topic"></span>
+<div class="word en" id="word"></div>
+<div class="zh" id="wzh"></div>
+<div class="sent en" id="sent"></div>
+<div class="szh" id="szh"></div>
+<form class="spell" id="spell" autocomplete="off"><label for="ans">聽單字發音，拼出這個單字：</label><div class="srow"><input id="ans" class="en" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type the word"><button type="submit">檢查拼字</button></div></form>
+<div class="btns">
+<button id="pw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>單字發音</button>
+<button id="ps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg>句子發音</button>
+<button id="mw" class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>唸單字</span></button>
+<button id="ms" class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>唸句子</span></button>
+</div>
+<div class="fb" id="fb">按「唸單字」或「唸句子」，對著麥克風說英文。</div>
+<div class="nav"><button id="prev">上一題</button><button id="next" class="next">下一題</button></div>
+</section>
+<h2>本份測驗進度</h2>
+<div class="score" id="score"></div>
+<div class="grid" id="grid"></div>
+<button class="send" id="mkrep">完成測驗，產生報告</button>
+<div class="rep" id="rep" hidden></div>
+<button class="reset" id="reset">清除這份測驗的紀錄</button>
+<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。紀錄只存在這台裝置的瀏覽器中。</p>
+</main>
+<script>
+{
+const Q=[[{"t": "數字", "w": "one", "z": "一", "s": "I have one apple.", "sz": "我有一顆蘋果。"}, {"t": "人們", "w": "mother", "z": "媽媽", "s": "My mother can cook.", "sz": "我的媽媽會煮飯。"}, {"t": "身體部位", "w": "head", "z": "頭", "s": "My hat is on my head.", "sz": "我的帽子在我的頭上。"}, {"t": "服飾", "w": "shirt", "z": "襯衫", "s": "This shirt is too big.", "sz": "這件襯衫太大了。"}, {"t": "動物", "w": "cat", "z": "貓", "s": "The cat is on the chair.", "sz": "貓在椅子上。"}, {"t": "家中物品", "w": "table", "z": "桌子", "s": "The book is on the table.", "sz": "書在桌子上。"}, {"t": "食物", "w": "apple", "z": "蘋果", "s": "I want an apple.", "sz": "我想要一顆蘋果。"}, {"t": "地方", "w": "school", "z": "學校", "s": "I go to school every day.", "sz": "我每天去上學。"}, {"t": "時間", "w": "today", "z": "今天", "s": "Today is a good day.", "sz": "今天是美好的一天。"}, {"t": "動作", "w": "run", "z": "跑", "s": "I can run in the park.", "sz": "我可以在公園跑步。"}, {"t": "形容詞", "w": "big", "z": "大的", "s": "The horse is very big.", "sz": "這匹馬非常大。"}, {"t": "介系詞", "w": "in", "z": "在…裡面", "s": "The fish is in the water.", "sz": "魚在水裡。"}, {"t": "自然", "w": "sun", "z": "太陽", "s": "The sun is big and hot.", "sz": "太陽又大又熱。"}, {"t": "學校用品", "w": "book", "z": "書本", "s": "This is my book.", "sz": "這是我的書。"}, {"t": "運動與嗜好", "w": "sport", "z": "運動", "s": "What sport do you like?", "sz": "你喜歡什麼運動？"}, {"t": "職業", "w": "doctor", "z": "醫生", "s": "The doctor is in the hospital.", "sz": "醫生在醫院裡。"}, {"t": "尺寸與數量", "w": "long", "z": "長的", "s": "The street is very long.", "sz": "這條街很長。"}, {"t": "節慶", "w": "Christmas", "z": "聖誕節", "s": "We have a party at Christmas.", "sz": "我們在聖誕節開派對。"}, {"t": "情感與思想", "w": "happy", "z": "快樂的", "s": "We are happy at the party.", "sz": "我們在派對上很快樂。"}, {"t": "家庭", "w": "family", "z": "家庭", "s": "My family is happy.", "sz": "我的家庭很快樂。"}], [{"t": "數字", "w": "two", "z": "二", "s": "I see two birds.", "sz": "我看到兩隻鳥。"}, {"t": "人們", "w": "father", "z": "爸爸", "s": "My father likes music.", "sz": "我的爸爸喜歡音樂。"}, {"t": "身體部位", "w": "eye", "z": "眼睛", "s": "Close one eye, please.", "sz": "請閉上一隻眼睛。"}, {"t": "服飾", "w": "pants", "z": "褲子", "s": "These pants are too long.", "sz": "這條褲子太長了。"}, {"t": "動物", "w": "dog", "z": "狗", "s": "My dog likes to run.", "sz": "我的狗喜歡跑步。"}, {"t": "家中物品", "w": "chair", "z": "椅子", "s": "The cat is under the chair.", "sz": "貓在椅子下面。"}, {"t": "食物", "w": "banana", "z": "香蕉", "s": "I eat a banana in the morning.", "sz": "我早上吃一根香蕉。"}, {"t": "地方", "w": "park", "z": "公園", "s": "We play ball in the park.", "sz": "我們在公園玩球。"}, {"t": "時間", "w": "tomorrow", "z": "明天", "s": "We have a test tomorrow.", "sz": "我們明天有考試。"}, {"t": "動作", "w": "walk", "z": "走路", "s": "We walk to school.", "sz": "我們走路去上學。"}, {"t": "形容詞", "w": "small", "z": "小的", "s": "The bird is small.", "sz": "這隻鳥很小。"}, {"t": "介系詞", "w": "on", "z": "在…上面", "s": "The cat is on the bed.", "sz": "貓在床上。"}, {"t": "自然", "w": "moon", "z": "月亮", "s": "The moon is in the sky.", "sz": "月亮在天空中。"}, {"t": "學校用品", "w": "pen", "z": "原子筆", "s": "My pen is in the bag.", "sz": "我的筆在袋子裡。"}, {"t": "運動與嗜好", "w": "game", "z": "遊戲", "s": "This game is fun.", "sz": "這個遊戲很好玩。"}, {"t": "職業", "w": "nurse", "z": "護理師", "s": "The nurse helps the doctor.", "sz": "護理師幫忙醫生。"}, {"t": "尺寸與數量", "w": "short", "z": "短的", "s": "This pencil is short.", "sz": "這支鉛筆很短。"}, {"t": "節慶", "w": "New Year", "z": "新年", "s": "Happy New Year!", "sz": "新年快樂！"}, {"t": "情感與思想", "w": "sad", "z": "傷心的", "s": "Don't be sad.", "sz": "別難過。"}, {"t": "家庭", "w": "parents", "z": "父母", "s": "My parents are at home.", "sz": "我的父母在家。"}], [{"t": "數字", "w": "three", "z": "三", "s": "We have three cats.", "sz": "我們有三隻貓。"}, {"t": "人們", "w": "sister", "z": "姊妹", "s": "My sister can dance.", "sz": "我的姊姊會跳舞。"}, {"t": "身體部位", "w": "nose", "z": "鼻子", "s": "The dog has a big nose.", "sz": "這隻狗有個大鼻子。"}, {"t": "服飾", "w": "dress", "z": "洋裝", "s": "She has a new dress.", "sz": "她有一件新洋裝。"}, {"t": "動物", "w": "bird", "z": "鳥", "s": "The bird can sing.", "sz": "這隻鳥會唱歌。"}, {"t": "家中物品", "w": "bed", "z": "床", "s": "I go to bed at night.", "sz": "我晚上上床睡覺。"}, {"t": "食物", "w": "water", "z": "水", "s": "I drink water every day.", "sz": "我每天喝水。"}, {"t": "地方", "w": "home", "z": "家", "s": "I go home at five.", "sz": "我五點回家。"}, {"t": "時間", "w": "yesterday", "z": "昨天", "s": "It was cold yesterday.", "sz": "昨天很冷。"}, {"t": "動作", "w": "eat", "z": "吃", "s": "I eat rice every day.", "sz": "我每天吃米飯。"}, {"t": "形容詞", "w": "tall", "z": "高的", "s": "My father is tall.", "sz": "我的爸爸很高。"}, {"t": "介系詞", "w": "under", "z": "在…下面", "s": "The ball is under the table.", "sz": "球在桌子下面。"}, {"t": "自然", "w": "star", "z": "星星", "s": "I see a star at night.", "sz": "我晚上看到一顆星星。"}, {"t": "學校用品", "w": "pencil", "z": "鉛筆", "s": "I have a new pencil.", "sz": "我有一支新鉛筆。"}, {"t": "運動與嗜好", "w": "music", "z": "音樂", "s": "I like music.", "sz": "我喜歡音樂。"}, {"t": "職業", "w": "police", "z": "警察", "s": "The police are on the street.", "sz": "警察在街上。"}, {"t": "尺寸與數量", "w": "heavy", "z": "重的", "s": "My bag is very heavy.", "sz": "我的書包很重。"}, {"t": "節慶", "w": "festival", "z": "節慶", "s": "The Moon Festival is fun.", "sz": "中秋節很好玩。"}, {"t": "情感與思想", "w": "angry", "z": "生氣的", "s": "My mother is angry.", "sz": "我的媽媽生氣了。"}, {"t": "家庭", "w": "grandfather", "z": "祖父、外祖父", "s": "My grandfather is a farmer.", "sz": "我的爺爺是農夫。"}], [{"t": "數字", "w": "four", "z": "四", "s": "A dog has four legs.", "sz": "一隻狗有四條腿。"}, {"t": "人們", "w": "brother", "z": "兄弟", "s": "My brother likes to swim.", "sz": "我的哥哥喜歡游泳。"}, {"t": "身體部位", "w": "mouth", "z": "嘴巴", "s": "Open your mouth, please.", "sz": "請張開你的嘴巴。"}, {"t": "服飾", "w": "shoes", "z": "鞋子", "s": "My shoes are under the bed.", "sz": "我的鞋子在床底下。"}, {"t": "動物", "w": "fish", "z": "魚", "s": "The fish can swim.", "sz": "這條魚會游泳。"}, {"t": "家中物品", "w": "desk", "z": "書桌", "s": "My pen is on the desk.", "sz": "我的筆在書桌上。"}, {"t": "食物", "w": "milk", "z": "牛奶", "s": "The baby likes milk.", "sz": "嬰兒喜歡牛奶。"}, {"t": "地方", "w": "store", "z": "商店", "s": "My mother is at the store.", "sz": "我媽媽在商店。"}, {"t": "時間", "w": "week", "z": "星期", "s": "I go to the library every week.", "sz": "我每個星期都去圖書館。"}, {"t": "動作", "w": "drink", "z": "喝", "s": "Drink some water, please.", "sz": "請喝一些水。"}, {"t": "形容詞", "w": "short", "z": "矮的", "s": "The boy is short.", "sz": "那個男孩很矮。"}, {"t": "介系詞", "w": "by", "z": "在…旁邊", "s": "The lamp is by the window.", "sz": "檯燈在窗戶旁邊。"}, {"t": "自然", "w": "sky", "z": "天空", "s": "I see many stars in the sky.", "sz": "我看到天空中有很多星星。"}, {"t": "學校用品", "w": "eraser", "z": "橡皮擦", "s": "Can I have your eraser?", "sz": "我可以用你的橡皮擦嗎？"}, {"t": "運動與嗜好", "w": "song", "z": "歌曲", "s": "This is a good song.", "sz": "這是一首好歌。"}, {"t": "職業", "w": "driver", "z": "司機", "s": "My uncle is a driver.", "sz": "我的叔叔是司機。"}, {"t": "尺寸與數量", "w": "light", "z": "輕的", "s": "This hat is light.", "sz": "這頂帽子很輕。"}, {"t": "節慶", "w": "gift", "z": "禮物", "s": "This gift is for my mother.", "sz": "這份禮物是給我媽媽的。"}, {"t": "情感與思想", "w": "tired", "z": "累的", "s": "I am tired after school.", "sz": "放學後我很累。"}, {"t": "家庭", "w": "grandmother", "z": "祖母、外祖母", "s": "My grandmother can cook.", "sz": "我的奶奶會煮飯。"}], [{"t": "數字", "w": "five", "z": "五", "s": "I have five pencils.", "sz": "我有五支鉛筆。"}, {"t": "人們", "w": "friend", "z": "朋友", "s": "Tom is my good friend.", "sz": "湯姆是我的好朋友。"}, {"t": "身體部位", "w": "ear", "z": "耳朵", "s": "Listen with your ear.", "sz": "用你的耳朵聽。"}, {"t": "服飾", "w": "socks", "z": "襪子", "s": "My socks are in the bag.", "sz": "我的襪子在袋子裡。"}, {"t": "動物", "w": "cow", "z": "牛", "s": "The cow gives us milk.", "sz": "牛給我們牛奶。"}, {"t": "家中物品", "w": "lamp", "z": "檯燈", "s": "The lamp is by the bed.", "sz": "檯燈在床旁邊。"}, {"t": "食物", "w": "bread", "z": "麵包", "s": "I have bread and milk.", "sz": "我吃麵包和牛奶。"}, {"t": "地方", "w": "zoo", "z": "動物園", "s": "I see many birds at the zoo.", "sz": "我在動物園看到很多鳥。"}, {"t": "時間", "w": "month", "z": "月份", "s": "We have a party this month.", "sz": "我們這個月有一場派對。"}, {"t": "動作", "w": "sleep", "z": "睡覺", "s": "I sleep at nine.", "sz": "我九點睡覺。"}, {"t": "形容詞", "w": "happy", "z": "快樂的", "s": "I am happy today.", "sz": "我今天很快樂。"}, {"t": "介系詞", "w": "at", "z": "在（某處）", "s": "I am at home.", "sz": "我在家。"}, {"t": "自然", "w": "rain", "z": "雨", "s": "We play at home in the rain.", "sz": "下雨時我們在家玩。"}, {"t": "學校用品", "w": "bag", "z": "書包", "s": "My books are in my bag.", "sz": "我的書在我的書包裡。"}, {"t": "運動與嗜好", "w": "ball", "z": "球", "s": "Let's play ball.", "sz": "我們來玩球吧。"}, {"t": "職業", "w": "cook", "z": "廚師", "s": "My father is a good cook.", "sz": "我的爸爸是個好廚師。"}, {"t": "尺寸與數量", "w": "much", "z": "許多", "s": "Thank you very much.", "sz": "非常謝謝你。"}, {"t": "節慶", "w": "card", "z": "卡片", "s": "I make a card for my friend.", "sz": "我做一張卡片給我的朋友。"}, {"t": "情感與思想", "w": "scared", "z": "害怕的", "s": "The cat is scared of the dog.", "sz": "貓害怕狗。"}, {"t": "家庭", "w": "uncle", "z": "叔叔、舅舅", "s": "My uncle is a doctor.", "sz": "我的叔叔是醫生。"}], [{"t": "數字", "w": "six", "z": "六", "s": "There are six eggs.", "sz": "這裡有六顆蛋。"}, {"t": "人們", "w": "teacher", "z": "老師", "s": "My teacher is very nice.", "sz": "我的老師人很好。"}, {"t": "身體部位", "w": "hand", "z": "手", "s": "Give me your hand.", "sz": "把你的手給我。"}, {"t": "服飾", "w": "hat", "z": "帽子", "s": "The hat is on the table.", "sz": "帽子在桌子上。"}, {"t": "動物", "w": "pig", "z": "豬", "s": "The pig is big and happy.", "sz": "這隻豬又大又快樂。"}, {"t": "家中物品", "w": "clock", "z": "時鐘", "s": "Look at the clock.", "sz": "看看時鐘。"}, {"t": "食物", "w": "rice", "z": "米飯", "s": "We eat rice at home.", "sz": "我們在家吃米飯。"}, {"t": "地方", "w": "library", "z": "圖書館", "s": "I read books in the library.", "sz": "我在圖書館看書。"}, {"t": "時間", "w": "year", "z": "年", "s": "My sister is six this year.", "sz": "我妹妹今年六歲。"}, {"t": "動作", "w": "play", "z": "玩", "s": "Let's play a game.", "sz": "我們來玩個遊戲吧。"}, {"t": "形容詞", "w": "sad", "z": "傷心的", "s": "The girl is sad.", "sz": "那個女孩很傷心。"}, {"t": "介系詞", "w": "to", "z": "向、到", "s": "I go to school.", "sz": "我去上學。"}, {"t": "自然", "w": "snow", "z": "雪", "s": "I like to play in the snow.", "sz": "我喜歡在雪中玩。"}, {"t": "學校用品", "w": "paper", "z": "紙", "s": "Give me some paper, please.", "sz": "請給我一些紙。"}, {"t": "運動與嗜好", "w": "toy", "z": "玩具", "s": "The baby has a toy.", "sz": "嬰兒有一個玩具。"}, {"t": "職業", "w": "farmer", "z": "農夫", "s": "The farmer has many cows.", "sz": "農夫有很多頭牛。"}, {"t": "尺寸與數量", "w": "many", "z": "許多（可數）", "s": "I have many friends.", "sz": "我有很多朋友。"}, {"t": "節慶", "w": "party", "z": "派對", "s": "Let's have a party!", "sz": "我們來開派對吧！"}, {"t": "情感與思想", "w": "surprised", "z": "驚訝的", "s": "I am surprised!", "sz": "我好驚訝！"}, {"t": "家庭", "w": "aunt", "z": "阿姨、姑姑", "s": "My aunt is a teacher.", "sz": "我的阿姨是老師。"}], [{"t": "數字", "w": "seven", "z": "七", "s": "A week has seven days.", "sz": "一個星期有七天。"}, {"t": "人們", "w": "student", "z": "學生", "s": "Amy is a good student.", "sz": "艾咪是個好學生。"}, {"t": "身體部位", "w": "foot", "z": "腳", "s": "My foot is very cold.", "sz": "我的腳很冷。"}, {"t": "服飾", "w": "coat", "z": "外套", "s": "It is cold. Get your coat.", "sz": "天氣很冷，去拿你的外套。"}, {"t": "動物", "w": "horse", "z": "馬", "s": "I can see a big horse.", "sz": "我看得到一匹大馬。"}, {"t": "家中物品", "w": "door", "z": "門", "s": "Open the door, please.", "sz": "請開門。"}, {"t": "食物", "w": "egg", "z": "蛋", "s": "I have an egg and some bread.", "sz": "我吃一顆蛋和一些麵包。"}, {"t": "地方", "w": "hospital", "z": "醫院", "s": "The nurse is in the hospital.", "sz": "護理師在醫院裡。"}, {"t": "時間", "w": "morning", "z": "早晨", "s": "I drink milk in the morning.", "sz": "我早上喝牛奶。"}, {"t": "動作", "w": "read", "z": "閱讀", "s": "I like to read books.", "sz": "我喜歡看書。"}, {"t": "形容詞", "w": "hot", "z": "熱的", "s": "The sun is hot.", "sz": "太陽很熱。"}, {"t": "介系詞", "w": "from", "z": "從…來", "s": "I am from Taiwan.", "sz": "我來自台灣。"}, {"t": "自然", "w": "wind", "z": "風", "s": "The wind is cold.", "sz": "風很冷。"}, {"t": "學校用品", "w": "class", "z": "班級、課", "s": "We have music class today.", "sz": "我們今天有音樂課。"}, {"t": "運動與嗜好", "w": "swim", "z": "游泳", "s": "I can swim.", "sz": "我會游泳。"}, {"t": "職業", "w": "singer", "z": "歌手", "s": "She is a good singer.", "sz": "她是個很棒的歌手。"}, {"t": "尺寸與數量", "w": "few", "z": "幾個、很少", "s": "I have a few toys.", "sz": "我有幾個玩具。"}, {"t": "節慶", "w": "cake", "z": "蛋糕", "s": "We eat cake at the party.", "sz": "我們在派對上吃蛋糕。"}, {"t": "情感與思想", "w": "think", "z": "想、認為", "s": "I think it is a good game.", "sz": "我覺得這是個好遊戲。"}, {"t": "家庭", "w": "cousin", "z": "堂／表兄弟姊妹", "s": "I play with my cousin.", "sz": "我和我的表哥一起玩。"}], [{"t": "數字", "w": "eight", "z": "八", "s": "My brother is eight years old.", "sz": "我的哥哥八歲。"}, {"t": "人們", "w": "baby", "z": "嬰兒", "s": "The baby is sleeping.", "sz": "嬰兒正在睡覺。"}, {"t": "身體部位", "w": "arm", "z": "手臂", "s": "My arm is tired.", "sz": "我的手臂很累。"}, {"t": "服飾", "w": "skirt", "z": "裙子", "s": "My sister has a short skirt.", "sz": "我的妹妹有一件短裙。"}, {"t": "動物", "w": "rabbit", "z": "兔子", "s": "The rabbit is small.", "sz": "這隻兔子很小。"}, {"t": "家中物品", "w": "window", "z": "窗戶", "s": "Close the window, please.", "sz": "請關窗戶。"}, {"t": "食物", "w": "meat", "z": "肉", "s": "The dog likes meat.", "sz": "狗喜歡吃肉。"}, {"t": "地方", "w": "beach", "z": "海灘", "s": "We play at the beach.", "sz": "我們在海灘玩。"}, {"t": "時間", "w": "night", "z": "夜晚", "s": "I see the moon at night.", "sz": "我晚上看到月亮。"}, {"t": "動作", "w": "write", "z": "寫字", "s": "Please write on the paper.", "sz": "請寫在紙上。"}, {"t": "形容詞", "w": "cold", "z": "冷的", "s": "The snow is cold.", "sz": "雪是冷的。"}, {"t": "介系詞", "w": "with", "z": "和…一起", "s": "I play with my dog.", "sz": "我和我的狗一起玩。"}, {"t": "自然", "w": "tree", "z": "樹", "s": "The bird is in the tree.", "sz": "鳥在樹上。"}, {"t": "學校用品", "w": "test", "z": "考試", "s": "I have a test today.", "sz": "我今天有考試。"}, {"t": "運動與嗜好", "w": "dance", "z": "跳舞", "s": "We dance at the party.", "sz": "我們在派對上跳舞。"}, {"t": "職業", "w": "artist", "z": "藝術家", "s": "The artist likes to paint.", "sz": "這位藝術家喜歡畫畫。"}, {"t": "尺寸與數量", "w": "all", "z": "全部", "s": "All the students are here.", "sz": "所有學生都到了。"}, {"t": "節慶", "w": "moon", "z": "月亮（中秋）", "s": "We look at the moon at the Moon Festival.", "sz": "我們在中秋節賞月。"}, {"t": "情感與思想", "w": "know", "z": "知道", "s": "I know the song.", "sz": "我知道這首歌。"}, {"t": "家庭", "w": "son", "z": "兒子", "s": "He is their son.", "sz": "他是他們的兒子。"}], [{"t": "數字", "w": "nine", "z": "九", "s": "I go to bed at nine.", "sz": "我九點上床睡覺。"}, {"t": "人們", "w": "boy", "z": "男孩", "s": "The boy likes to play ball.", "sz": "那個男孩喜歡玩球。"}, {"t": "身體部位", "w": "leg", "z": "腿", "s": "My leg is tired after the run.", "sz": "跑步後我的腿很累。"}, {"t": "服飾", "w": "jacket", "z": "夾克", "s": "Put on your jacket.", "sz": "穿上你的夾克。"}, {"t": "動物", "w": "duck", "z": "鴨子", "s": "The duck is in the water.", "sz": "鴨子在水裡。"}, {"t": "家中物品", "w": "phone", "z": "電話", "s": "My phone is in my bag.", "sz": "我的電話在我的包包裡。"}, {"t": "食物", "w": "fish", "z": "魚肉", "s": "We eat fish and rice.", "sz": "我們吃魚和米飯。"}, {"t": "地方", "w": "bank", "z": "銀行", "s": "My father goes to the bank.", "sz": "我爸爸去銀行。"}, {"t": "時間", "w": "time", "z": "時間", "s": "What time is it?", "sz": "現在幾點？"}, {"t": "動作", "w": "look", "z": "看", "s": "Look at the sky.", "sz": "看看天空。"}, {"t": "形容詞", "w": "good", "z": "好的", "s": "You are a good friend.", "sz": "你是個好朋友。"}, {"t": "介系詞", "w": "for", "z": "為了、給", "s": "This gift is for you.", "sz": "這份禮物是給你的。"}, {"t": "自然", "w": "flower", "z": "花", "s": "I see a small flower.", "sz": "我看到一朵小花。"}, {"t": "學校用品", "w": "homework", "z": "家庭作業", "s": "I do my homework at home.", "sz": "我在家寫功課。"}, {"t": "運動與嗜好", "w": "sing", "z": "唱歌", "s": "Let's sing a song.", "sz": "我們來唱首歌吧。"}, {"t": "職業", "w": "worker", "z": "工人", "s": "The worker is very tired.", "sz": "這位工人很累。"}, {"t": "尺寸與數量", "w": "some", "z": "一些", "s": "I want some water.", "sz": "我想要一些水。"}, {"t": "節慶", "w": "dragon", "z": "龍（端午）", "s": "The dragon is big.", "sz": "這條龍很大。"}, {"t": "情感與思想", "w": "want", "z": "想要", "s": "I want a toy.", "sz": "我想要一個玩具。"}, {"t": "家庭", "w": "daughter", "z": "女兒", "s": "She is their daughter.", "sz": "她是他們的女兒。"}], [{"t": "數字", "w": "ten", "z": "十", "s": "I have ten fingers.", "sz": "我有十根手指。"}, {"t": "人們", "w": "girl", "z": "女孩", "s": "The girl can sing a song.", "sz": "那個女孩會唱一首歌。"}, {"t": "身體部位", "w": "finger", "z": "手指", "s": "Look at my finger.", "sz": "看我的手指。"}, {"t": "服飾", "w": "tie", "z": "領帶", "s": "My father has a new tie.", "sz": "我的爸爸有一條新領帶。"}, {"t": "動物", "w": "chicken", "z": "雞", "s": "I see a chicken and a duck.", "sz": "我看到一隻雞和一隻鴨。"}, {"t": "家中物品", "w": "computer", "z": "電腦", "s": "I play games on the computer.", "sz": "我在電腦上玩遊戲。"}, {"t": "食物", "w": "juice", "z": "果汁", "s": "I want some apple juice.", "sz": "我想要一些蘋果汁。"}, {"t": "地方", "w": "street", "z": "街道", "s": "My home is on this street.", "sz": "我家在這條街上。"}, {"t": "時間", "w": "day", "z": "天、日", "s": "Have a good day!", "sz": "祝你有美好的一天！"}, {"t": "動作", "w": "listen", "z": "聽", "s": "Listen to the teacher.", "sz": "聽老師說。"}, {"t": "形容詞", "w": "bad", "z": "壞的", "s": "The milk is bad.", "sz": "這牛奶壞掉了。"}, {"t": "介系詞", "w": "of", "z": "…的", "s": "One of my friends is a singer.", "sz": "我的一個朋友是歌手。"}, {"t": "自然", "w": "water", "z": "水、河", "s": "The water is cold.", "sz": "這水很冷。"}, {"t": "學校用品", "w": "ruler", "z": "直尺", "s": "My ruler is long.", "sz": "我的尺很長。"}, {"t": "運動與嗜好", "w": "paint", "z": "畫畫", "s": "I like to paint flowers.", "sz": "我喜歡畫花。"}, {"t": "職業", "w": "dentist", "z": "牙醫", "s": "I go to the dentist.", "sz": "我去看牙醫。"}, {"t": "尺寸與數量", "w": "any", "z": "任何", "s": "Do you have any milk?", "sz": "你有牛奶嗎？"}, {"t": "節慶", "w": "holiday", "z": "假日", "s": "Today is a holiday.", "sz": "今天是假日。"}, {"t": "情感與思想", "w": "love", "z": "愛", "s": "I love my family.", "sz": "我愛我的家人。"}, {"t": "家庭", "w": "child", "z": "小孩", "s": "The child is happy.", "sz": "這個小孩很快樂。"}]];
+const REPORT_TO="hzidog@gmail.com";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let qi=0,ii=0,res={};
+try{res=JSON.parse(localStorage.getItem('vq-res')||'{}')}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('vq-pos')||'null');if(s){qi=s[0]||0;ii=s[1]||0}}catch(e){}
+const save=()=>{try{localStorage.setItem('vq-res',JSON.stringify(res));localStorage.setItem('vq-pos',JSON.stringify([qi,ii]))}catch(e){}};
+const key=(q,i)=>q+'-'+i;
+try{document.getElementById('name').value=localStorage.getItem('vq-name')||''}catch(e){}
+const nameOK=()=>{const n=$('name');const v=n.value.trim();n.classList.toggle('need',!v);if(!v){n.focus();fb('no','請先在上方填寫英文名字。')}return !!v};
+
+/* ---------- text matching ---------- */
+const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
+const HOMO={one:['won'],two:['to','too'],four:['for','fore'],eight:['ate'],eye:['i','aye'],son:['sun'],sun:['son'],to:['two','too'],for:['four','fore'],by:['buy','bye'],
+ night:['knight'],week:['weak'],meat:['meet'],know:['no'],write:['right','rite'],read:['red','reed'],flower:['flour'],in:['inn'],some:['sum'],
+ tie:['thai'],ball:['bawl'],aunt:['ant'],socks:['sox'],toy:['toi'],dear:['deer']};
+/* lenient set for single-word check only */
+const norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean).map(t=>NUM[t]||t);
+function wordOK(target,heard){
+ const t=norm(target),h=norm(heard);if(!h.length)return false;
+ const T=t.join(' '),H=h.join(' ');
+ if((' '+H+' ').includes(' '+T+' '))return true;
+ if(t.length===1){
+  const w=t[0],alts=[w,w+'s',w+'es',...(HOMO[w]||[])];
+  if(w.endsWith('s'))alts.push(w.slice(0,-1));
+  return h.some(x=>alts.includes(x));
+ }
+ return false;
+}
+function lcsMark(target,heard){
+ const t=norm(target),h=norm(heard),n=t.length,m=h.length;
+ const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ const eq=(a,b)=>a===b||(HOMO[a]||[]).includes(b)||a+'s'===b||b+'s'===a;
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=eq(t[i],h[j])?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const ok=new Array(n).fill(false);let i=0,j=0;
+ while(i<n&&j<m){if(eq(t[i],h[j])){ok[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+ return {t,ok,score:n?ok.filter(Boolean).length/n:0};
+}
+
+/* ---------- speech out ---------- */
+let voice=null,ttsNS=null;
+const pickVoice=()=>{if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();
+ voice=v.find(x=>x.lang==='en-US'&&/Google|Samantha|Aria|Jenny|Microsoft/i.test(x.name))||v.find(x=>x.lang==='en-US')||v.find(x=>/^en/i.test(x.lang))||null};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text){
+ const r=+$('rate').value;
+ if('speechSynthesis' in window&&speechSynthesis.getVoices().length){
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u);return;
+ }
+ if(ttsNS){ttsNS.speak(text,{language:'en',rate:Math.max(.7,r)}).catch(()=>{});return}
+ if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;speechSynthesis.speak(u);return}
+ fb('no','這個瀏覽器無法播放語音。');
+}
+
+/* ---------- speech in ---------- */
+let dict=null,listening=null,heard='',partial='',timer=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setMic(mode){for(const [id,m] of [['mw','word'],['ms','sent']]){const b=$(id);b.classList.toggle('on',mode===m);b.querySelector('span').textContent=mode===m?'聆聽中…按我停止':(m==='word'?'唸單字':'唸句子')}}
+function startListen(mode){
+ if(listening){stopListen();return}
+ if(!nameOK())return;
+ heard='';partial='';
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ if(dict){
+  listening={mode,kind:'dict'};setMic(mode);fb('','請開始說英文…');
+  dict.start().catch(e=>{listening=null;setMic(null);fb('no',e&&e.code==='not_granted'?'麥克風權限被拒絕了，請在瀏覽器設定中允許。':'無法開始收音，請再按一次試試。')});
+  timer=setTimeout(stopListen,mode==='word'?4000:8000);return;
+ }
+ if(SR){
+  const r=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=mode==='sent';
+  listening={mode,kind:'sr',r,alts:[]};setMic(mode);fb('','請開始說英文…');
+  r.onresult=e=>{let f='',p='';for(const x of e.results){if(x.isFinal){f+=x[0].transcript+' ';for(const a of x)listening&&listening.alts.push(a.transcript)}else p+=x[0].transcript}heard=f;partial=p;live();
+   if(mode==='word'&&wordOK(cur().w,f+' '+p))stopListen()};
+  r.onerror=e=>{const l=listening;listening=null;setMic(null);clearTimeout(timer);fb('no',e.error==='not-allowed'||e.error==='service-not-allowed'?'無法使用麥克風。請允許麥克風權限，或用 Chrome／Edge 直接開啟這個頁面。':e.error==='no-speech'?'沒有聽到聲音，請靠近麥克風再試一次。':'收音發生問題（'+esc(e.error)+'），請再試一次。')};
+  r.onend=()=>{if(listening&&listening.r===r)finish()};
+  try{r.start()}catch(e){listening=null;setMic(null);fb('no','無法開始收音。')}
+  timer=setTimeout(stopListen,mode==='word'?4000:8000);return;
+ }
+ fb('no','這個瀏覽器不支援收音辨識。請改用電腦或 Android 上的 Chrome／Edge 開啟。');
+}
+function live(){fb('','<span class="heard">聽到：</span>'+esc((heard+' '+partial).trim()||'…'))}
+async function stopListen(){
+ clearTimeout(timer);if(!listening)return;
+ if(listening.kind==='dict'){try{await dict.stop()}catch(e){}finish()}
+ else{try{listening.r.stop()}catch(e){finish()}}
+}
+function finish(){
+ const l=listening;if(!l)return;listening=null;clearTimeout(timer);setMic(null);
+ const text=(heard+' '+partial).trim();
+ const it=cur(),k=key(qi,ii);
+ if(!text){fb('no','沒有聽到聲音，請靠近麥克風再試一次。');return}
+ if(l.mode==='word'){
+  const ok=wordOK(it.w,text)||(l.alts||[]).some(a=>wordOK(it.w,a));
+  res[k]=Object.assign(res[k]||{},{w:ok||(res[k]&&res[k].w)||false,wt:true});
+  fb(ok?'ok':'no',(ok?'答對了！發音正確：<b class="en">'+esc(it.w)+'</b>':'再試一次！正確是 <b class="en">'+esc(it.w)+'</b>，可以先按「單字發音」聽一次。')+'<span class="heard">聽到：'+esc(text)+'</span>');
+ }else{
+  let best=lcsMark(it.s,text);for(const a of (l.alts||[])){const m=lcsMark(it.s,a);if(m.score>best.score)best=m}
+  const ok=best.score>=0.8;
+  res[k]=Object.assign(res[k]||{},{s:ok||(res[k]&&res[k].s)||false,st:true});
+  fb(ok?'ok':'no',(ok?'很棒！句子唸對了 ':'差一點！紅色的字再練習一下 ')+'（'+Math.round(best.score*100)+'%）<br>'+best.t.map((w,i)=>'<span class="w '+(best.ok[i]?'y':'n')+'">'+esc(w)+'</span>').join('')+'<span class="heard">聽到：'+esc(text)+'</span>');
+ }
+ save();renderGrid();
+}
+function fb(cls,html){const f=$('fb');f.className='fb'+(cls?' '+cls:'');f.innerHTML=html}
+
+/* ---------- render ---------- */
+const cur=()=>Q[qi][ii];
+function sentHTML(it,hide){
+ const re=new RegExp('\\b('+it.w.replace(/ /g,'\\s+')+')(s|es)?\\b','i');
+ const m=it.s.match(re);if(!m)return esc(it.s);
+ const a=it.s.slice(0,m.index),b=it.s.slice(m.index+m[0].length);
+ return esc(a)+(hide?'<span class="blank">'+esc(m[0])+'</span>':'<mark>'+esc(m[0])+'</mark>')+esc(b);
+}
+function render(){
+ const it=cur(),r0=res[key(qi,ii)]||{},hide=!(r0.sp||r0.rv),zh=true;
+ $('pos').textContent='第 '+(qi+1)+' 份｜第 '+(ii+1)+' 題 / 20';
+ $('topic').textContent=it.t;
+ $('word').textContent=hide?'？':it.w;
+ $('wzh').textContent=zh?it.z:'';
+ $('sent').innerHTML=sentHTML(it,hide);
+ $('szh').textContent=zh?it.sz:'';
+ $('prev').disabled=ii===0;$('next').textContent=ii===19?'完成，產生報告':'下一題';
+ $('rep').hidden=true;
+ $('ans').value=r0.sp?it.w:'';$('ans').className=r0.sp?'ok':'';
+ fb('','先按「單字發音」聽，在上面拼出單字；再按「唸單字」或「唸句子」練習發音。');
+ renderPicker();renderGrid();save();
+}
+function done(q){let n=0;for(let i=0;i<20;i++)if(res[key(q,i)]&&res[key(q,i)].w)n++;return n}
+function renderPicker(){
+ $('picker').innerHTML=Q.map((_,q)=>{const d=done(q);return '<button data-q="'+q+'" aria-pressed="'+(q===qi)+'">第'+(q+1)+'份'+(d?'<span class="d">'+d+'/20</span>':'')+'</button>'}).join('');
+}
+function renderGrid(){
+ $('grid').innerHTML=Q[qi].map((it,i)=>{const r=res[key(qi,i)]||{};const st=r.w?'ok':r.wt?'no':'';
+  return '<button data-i="'+i+'" class="'+st+(i===ii?' cur':'')+'"><span>'+(i+1)+'. '+(r.sp||r.rv?esc(it.w):'？')+'</span><span class="s">'+(r.sp?'拼✓':r.spt?'拼✗':'')+(r.w?' 音✓':r.wt?' 音✗':'')+(r.s?' 句✓':'')+'</span></button>'}).join('');
+ const n=done(qi),s=Q[qi].filter((_,i)=>(res[key(qi,i)]||{}).s).length,sp=Q[qi].filter((_,i)=>(res[key(qi,i)]||{}).sp).length;
+ $('score').innerHTML='拼字正確 <strong>'+sp+'</strong> / 20　單字唸對 <strong>'+n+'</strong> / 20　句子唸對 <strong>'+s+'</strong> / 20';
+ renderPickerCounts();
+}
+function renderPickerCounts(){for(const b of $('picker').querySelectorAll('button')){const q=+b.dataset.q,d=done(q);let s=b.querySelector('.d');if(d){if(!s){s=document.createElement('span');s.className='d';b.appendChild(s)}s.textContent=d+'/20'}else if(s)s.remove()}}
+
+$('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(listening)stopListen();qi=+b.dataset.q;ii=0;render()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(listening)stopListen();ii=+b.dataset.i;render()});
+$('prev').onclick=()=>{if(listening)stopListen();if(ii>0){ii--;render()}};
+$('next').onclick=()=>{if(listening)stopListen();if(ii===19){report();return}if(ii<19)ii++;else if(qi<9){qi++;ii=0}render();window.scrollTo({top:0,behavior:'smooth'})};
+$('pw').onclick=()=>say(cur().w);
+$('ps').onclick=()=>say(cur().s);
+$('mw').onclick=()=>startListen('word');
+$('ms').onclick=()=>startListen('sent');
+$('spell').addEventListener('submit',e=>{e.preventDefault();
+ if(!nameOK())return;
+ const it=cur(),k=key(qi,ii),v=$('ans').value.trim().replace(/\s+/g,' ');
+ if(!v){$('ans').focus();return}
+ const r=res[k]=res[k]||{};
+ const ok=v.toLowerCase()===it.w.toLowerCase();
+ r.spt=true;
+ if(ok){r.sp=r.sp||!r.spw;r.sp2=true;r.rv=true;if(!r.sp)r.late=true}
+ else{r.spw=(r.spw||0)+1;(r.wrong=r.wrong||[]).push(v);if(r.spw>=2)r.rv=true}
+ save();
+ if(ok){render();$('ans').value=it.w;$('ans').className='ok';fb('ok',r.late?'拼對了！（第一次拼錯，這題算再練習）<b class="en">'+esc(it.w)+'</b>':'拼字正確！<b class="en">'+esc(it.w)+'</b>　接著按「唸單字」唸唸看。')}
+ else if(r.spw>=2){render();$('ans').value=v;$('ans').className='no';fb('no','拼錯了。正確拼法是 <b class="en">'+esc(it.w)+'</b>，可以照著再打一次。')}
+ else{$('ans').className='no';fb('no','拼錯了，再聽一次發音試試看！（還有一次機會）');$('ans').select()}
+});
+$('name').addEventListener('input',e=>{e.target.classList.remove('need');try{localStorage.setItem('vq-name',e.target.value.trim())}catch(x){}});
+function report(){
+ if(!$('name').value.trim()){nameOK();$('name').scrollIntoView({block:'center'});return}
+ const nm=$('name').value.trim(),L=Q[qi],R=L.map((_,i)=>res[key(qi,i)]||{});
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');
+ const dt=d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+ const wOk=L.filter((_,i)=>R[i].w).map(x=>x.w),wBad=L.filter((_,i)=>R[i].wt&&!R[i].w).map(x=>x.w),wNo=L.filter((_,i)=>!R[i].wt).map(x=>x.w);
+ const sOk=R.filter(r=>r.s).length,spOk=L.filter((_,i)=>R[i].sp).map(x=>x.w),spBad=L.map((x,i)=>R[i].spt&&!R[i].sp?x.w+(R[i].wrong&&R[i].wrong.length?'（寫成 '+R[i].wrong.join(' / ')+'）':''):null).filter(Boolean),spNo=L.filter((_,i)=>!R[i].spt).map(x=>x.w);
+ const txt=['英文單字口說測驗報告','姓名 Name: '+nm,'測驗: 第 '+(qi+1)+' 份','時間: '+dt,'拼字正確: '+spOk.length+' / 20','單字唸對: '+wOk.length+' / 20','句子唸對: '+sOk+' / 20',
+  '拼錯的單字: '+(spBad.join(', ')||'無'),'還沒拼的單字: '+(spNo.join(', ')||'無'),'唸對的單字: '+(wOk.join(', ')||'無'),'發音要再練習: '+(wBad.join(', ')||'無'),'還沒唸的單字: '+(wNo.join(', ')||'無')].join('\n');
+ const subj='單字口說測驗報告 - '+nm+' - 第'+(qi+1)+'份';
+ const r=$('rep');r.hidden=false;
+ r.innerHTML='<b>測驗報告</b><pre></pre><div class="row">'+(REPORT_TO?'<a id="mail">用 Email 寄給老師</a>':'')+'<button class="alt" id="cp">複製報告</button></div>'+
+  (REPORT_TO?'<p class="small">老師信箱：<span class="en" id="to"></span>。如果按了沒有開啟郵件程式，請按「複製報告」，再自己寄到這個信箱。</p>':'<p class="small">請按「複製報告」，再貼到 Email 或訊息中交給老師。</p>');
+ r.querySelector('pre').textContent=txt;
+ if(REPORT_TO){$('to').textContent=REPORT_TO;$('mail').href='mailto:'+REPORT_TO+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(txt)}
+ $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('cp').textContent='已複製'}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents(r.querySelector('pre'));s.removeAllRanges();s.addRange(g);$('cp').textContent='請按 Ctrl+C 複製'}};
+ r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('mkrep').onclick=report;
+$('reset').onclick=()=>{for(let i=0;i<20;i++)delete res[key(qi,i)];save();render()};
+document.addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+render();
+
+if(window.claude&&claude.use){
+ claude.use('dictation').then(d=>{if(!d)return;dict=d;
+  d.onPartial(({text})=>{if(!listening||listening.kind!=='dict')return;partial=text;live();if(listening.mode==='word'&&wordOK(cur().w,heard+' '+partial))stopListen()});
+  d.onFinal(({text})=>{if(!listening||listening.kind!=='dict')return;heard+=' '+text;partial='';live();if(listening.mode==='word')stopListen()});
+  d.onState(({state})=>{if(state==='idle'&&listening&&listening.kind==='dict')finish()});
+ }).catch(()=>{});
+ claude.use('tts').then(t=>{if(t)ttsNS=t}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
