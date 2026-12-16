@@ -120,7 +120,7 @@ h2{font-size:22px;margin:28px 0 10px}
 <div class="rep" id="rep" hidden></div>
 <button class="reset" id="reset">清除這份測驗的紀錄</button>
 <p class="fb no" id="inapp" hidden>你正在 App 內建的瀏覽器（例如 LINE、Facebook）裡開啟，這裡通常不能收音。請點右上角選單，選「用預設瀏覽器開啟」或「在 Safari／Chrome 中開啟」。</p>
-<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。iPhone／iPad 請用 Safari 14.5 以上。紀錄只存在這台裝置的瀏覽器中。<br>版本 v8</p>
+<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。iPhone／iPad 請用 Safari 14.5 以上。紀錄只存在這台裝置的瀏覽器中。<br>版本 v9</p>
 </main>
 <script>
 {
@@ -220,7 +220,7 @@ function recStart(){
 }
 
 /* ---------- on-device recognition (Whisper) for iPhone/iPad and browsers without speech recognition ---------- */
-const USE_WH=(IOS||!SR)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const USE_WH=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 let asr=null,asrP=null;const dl={};
 function loadASR(){
  if(asr)return Promise.resolve(asr);
