@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>國小英文單字口說測驗</title>
-<meta name="claude:search" content="An elementary-school English vocabulary speaking quiz with ten quizzes of twenty words each. Students read an example sentence, tap buttons to hear the sentence and the word spoken aloud, then tap the microphone to say the word or sentence and get instant correct or try-again feedback. Bright classroom flashcard look with a quiz picker and a progress strip; also called a pronunciation drill or phonics practice.">
+<meta name="description" content="An elementary-school English vocabulary speaking quiz with ten quizzes of twenty words each. Students read an example sentence, tap buttons to hear the sentence and the word spoken aloud, then tap the microphone to say the word or sentence and get instant correct or try-again feedback. Bright classroom flashcard look with a quiz picker and a progress strip; also called a pronunciation drill or phonics practice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -119,7 +119,7 @@ h2{font-size:22px;margin:28px 0 10px}
 <button class="send" id="mkrep">完成測驗，產生報告</button>
 <div class="rep" id="rep" hidden></div>
 <button class="reset" id="reset">清除這份測驗的紀錄</button>
-<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。紀錄只存在這台裝置的瀏覽器中。</p>
+<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。iPhone／iPad 請用 Safari 14.5 以上。紀錄只存在這台裝置的瀏覽器中。</p>
 </main>
 <script>
 {
@@ -164,7 +164,7 @@ function lcsMark(target,heard){
 }
 
 /* ---------- speech out ---------- */
-let voice=null,ttsNS=null;
+let voice=null;
 const pickVoice=()=>{if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();
  voice=v.find(x=>x.lang==='en-US'&&/Google|Samantha|Aria|Jenny|Microsoft/i.test(x.name))||v.find(x=>x.lang==='en-US')||v.find(x=>/^en/i.test(x.lang))||null};
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
@@ -173,13 +173,12 @@ function say(text){
  if('speechSynthesis' in window&&speechSynthesis.getVoices().length){
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u);return;
  }
- if(ttsNS){ttsNS.speak(text,{language:'en',rate:Math.max(.7,r)}).catch(()=>{});return}
  if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;speechSynthesis.speak(u);return}
  fb('no','這個瀏覽器無法播放語音。');
 }
 
 /* ---------- speech in ---------- */
-let dict=null,listening=null,heard='',partial='',timer=null;
+let listening=null,heard='',partial='',timer=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setMic(mode){for(const [id,m] of [['mw','word'],['ms','sent']]){const b=$(id);b.classList.toggle('on',mode===m);b.querySelector('span').textContent=mode===m?'聆聽中…按我停止':(m==='word'?'唸單字':'唸句子')}}
 function startListen(mode){
@@ -187,11 +186,6 @@ function startListen(mode){
  if(!nameOK())return;
  heard='';partial='';
  if('speechSynthesis' in window)speechSynthesis.cancel();
- if(dict){
-  listening={mode,kind:'dict'};setMic(mode);fb('','請開始說英文…');
-  dict.start().catch(e=>{listening=null;setMic(null);fb('no',e&&e.code==='not_granted'?'麥克風權限被拒絕了，請在瀏覽器設定中允許。':'無法開始收音，請再按一次試試。')});
-  timer=setTimeout(stopListen,mode==='word'?4000:8000);return;
- }
  if(SR){
   const r=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=mode==='sent';
   listening={mode,kind:'sr',r,alts:[]};setMic(mode);fb('','請開始說英文…');
@@ -207,8 +201,7 @@ function startListen(mode){
 function live(){fb('','<span class="heard">聽到：</span>'+esc((heard+' '+partial).trim()||'…'))}
 async function stopListen(){
  clearTimeout(timer);if(!listening)return;
- if(listening.kind==='dict'){try{await dict.stop()}catch(e){}finish()}
- else{try{listening.r.stop()}catch(e){finish()}}
+ try{listening.r.stop()}catch(e){finish()}
 }
 function finish(){
  const l=listening;if(!l)return;listening=null;clearTimeout(timer);setMic(null);
@@ -310,14 +303,6 @@ $('reset').onclick=()=>{for(let i=0;i<20;i++)delete res[key(qi,i)];save();render
 document.addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
 render();
 
-if(window.claude&&claude.use){
- claude.use('dictation').then(d=>{if(!d)return;dict=d;
-  d.onPartial(({text})=>{if(!listening||listening.kind!=='dict')return;partial=text;live();if(listening.mode==='word'&&wordOK(cur().w,heard+' '+partial))stopListen()});
-  d.onFinal(({text})=>{if(!listening||listening.kind!=='dict')return;heard+=' '+text;partial='';live();if(listening.mode==='word')stopListen()});
-  d.onState(({state})=>{if(state==='idle'&&listening&&listening.kind==='dict')finish()});
- }).catch(()=>{});
- claude.use('tts').then(t=>{if(t)ttsNS=t}).catch(()=>{});
-}
 }
 </script>
 </body>
