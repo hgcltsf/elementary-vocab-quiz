@@ -119,7 +119,7 @@ h2{font-size:22px;margin:28px 0 10px}
 <button class="send" id="mkrep">完成測驗，產生報告</button>
 <div class="rep" id="rep" hidden></div>
 <button class="reset" id="reset">清除這份測驗的紀錄</button>
-<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。iPhone／iPad 請用 Safari 14.5 以上。紀錄只存在這台裝置的瀏覽器中。</p>
+<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。iPhone／iPad 請用 Safari 14.5 以上。紀錄只存在這台裝置的瀏覽器中。<br>版本 v4</p>
 </main>
 <script>
 {
@@ -171,7 +171,7 @@ if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 function say(text){
  const r=+$('rate').value;
  if('speechSynthesis' in window&&speechSynthesis.getVoices().length){
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u);return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(voice)u.voice=voice;u.rate=r;u.onend=u.onerror=()=>{lastSpeak=Date.now()};lastSpeak=Date.now()+60000;speechSynthesis.speak(u);return;
  }
  if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;speechSynthesis.speak(u);return}
  fb('no','這個瀏覽器無法播放語音。');
@@ -190,21 +190,24 @@ function startListen(mode){
  fb('no','這個瀏覽器不支援收音辨識。請改用電腦或 Android 上的 Chrome／Edge 開啟。');
 }
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let active=null,lastSpeak=0;
 function recStart(){
  const l=listening;if(!l)return;
- const r=new SR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=!IOS&&l.mode==='sent';
+ if(active){const a=active;try{a.abort()}catch(e){}active=null;setTimeout(recStart,400);return}
+ if(IOS&&!l.waited&&Date.now()-lastSpeak<700){l.waited=true;setTimeout(recStart,Math.min(700,700-(Date.now()-lastSpeak)));return}
+ const r=new SR();active=r;r.lang='en-US';r.interimResults=!IOS;r.maxAlternatives=5;r.continuous=!IOS&&l.mode==='sent';
  l.r=r;let got=false;
  r.onresult=e=>{if(listening!==l||l.r!==r)return;got=true;let f='',p='';for(const x of e.results){if(x.isFinal){f+=x[0].transcript+' ';for(const a of x)l.alts.push(a.transcript)}else p+=x[0].transcript}heard=f;partial=p;live();
   if(l.mode==='word'&&wordOK(cur().w,f+' '+p))stopListen()};
  r.onerror=e=>{if(listening!==l||l.r!==r)return;
-  if(e.error==='aborted'&&!l.stopped&&!got&&l.tries<2){l.tries++;l.r=null;setTimeout(recStart,350);return}
+  if(e.error==='aborted'&&!l.stopped&&!got&&l.tries<3){l.tries++;l.r=null;if(active===r)active=null;setTimeout(recStart,500);return}
   if((heard+partial).trim()){finish();return}
   listening=null;setMic(null);clearTimeout(timer);
   fb('no',e.error==='not-allowed'||e.error==='service-not-allowed'?(IOS?'無法使用麥克風。請到 iPhone「設定 → Safari → 麥克風」選允許，並確認「設定 → Siri」已開啟聽寫，然後用 Safari 直接開啟網址再試。':'無法使用麥克風。請允許瀏覽器使用麥克風後再試。'):
    e.error==='no-speech'?'沒有聽到聲音，請靠近麥克風再試一次。':
    e.error==='aborted'?(IOS?'收音被中斷了。請用 Safari 直接開啟網址（不要從其他 App 裡開啟），並確認「設定 → 一般 → 鍵盤 → 啟用聽寫」已打開，然後再試一次。':'收音被中斷了，請再按一次試試。'):
    '收音發生問題（'+esc(e.error)+'），請再試一次。')};
- r.onend=()=>{if(listening===l&&l.r===r)finish()};
+ r.onend=()=>{if(active===r)active=null;if(listening===l&&l.r===r)finish()};
  try{r.start()}catch(e){listening=null;setMic(null);fb('no','無法開始收音，請再按一次。');return}
  clearTimeout(timer);timer=setTimeout(stopListen,l.mode==='word'?5000:9000);
 }
