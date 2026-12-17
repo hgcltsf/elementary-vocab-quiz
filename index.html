@@ -120,7 +120,7 @@ h2{font-size:22px;margin:28px 0 10px}
 <div class="rep" id="rep" hidden></div>
 <button class="reset" id="reset">清除這份測驗的紀錄</button>
 <p class="fb no" id="inapp" hidden>你正在 App 內建的瀏覽器（例如 LINE、Facebook）裡開啟，這裡通常不能收音。請點右上角選單，選「用預設瀏覽器開啟」或「在 Safari／Chrome 中開啟」。</p>
-<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。iPhone／iPad 請用 Safari 14.5 以上。紀錄只存在這台裝置的瀏覽器中。<br>版本 v9</p>
+<p class="note" id="note">發音使用瀏覽器內建的英文語音（en-US）。收音辨識需要 Chrome 或 Edge 瀏覽器，第一次使用時請允許麥克風。iPhone／iPad 請用 Safari 14.5 以上。紀錄只存在這台裝置的瀏覽器中。<br>版本 v10</p>
 </main>
 <script>
 {
@@ -158,13 +158,15 @@ function wordOK(target,heard){
  return false;
 }
 function lcsMark(target,heard){
- const t=norm(target),h=norm(heard),n=t.length,m=h.length;
+ const t=norm(target),h=norm(heard).filter(x=>!['um','uh','er','ah','hmm','mm'].includes(x)),n=t.length,m=h.length;
  const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
  const eq=(a,b)=>a===b||(HOMO[a]||[]).includes(b)||a+'s'===b||b+'s'===a;
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=eq(t[i],h[j])?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
  const ok=new Array(n).fill(false);let i=0,j=0;
- while(i<n&&j<m){if(eq(t[i],h[j])){ok[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
- return {t,ok,score:n?ok.filter(Boolean).length/n:0};
+ const used=new Array(m).fill(false);
+ while(i<n&&j<m){if(eq(t[i],h[j])){ok[i]=true;used[j]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+ const hit=ok.filter(Boolean).length,extra=h.filter((_,k)=>!used[k]);
+ return {t,ok,extra,score:(n+extra.length)?hit/(n+extra.length):0};
 }
 
 /* ---------- speech out ---------- */
@@ -307,9 +309,9 @@ function finish(){
   fb(ok?'ok':'no',(ok?'答對了！發音正確：<b class="en">'+esc(it.w)+'</b>':'再試一次！正確是 <b class="en">'+esc(it.w)+'</b>，可以先按「單字發音」聽一次。')+'<span class="heard">聽到：'+esc(text)+'</span>');
  }else{
   let best=lcsMark(it.s,text);for(const a of (l.alts||[])){const m=lcsMark(it.s,a);if(m.score>best.score)best=m}
-  const ok=best.score>=0.8;
+  const ok=best.score>=1;
   res[k]=Object.assign(res[k]||{},{s:ok||(res[k]&&res[k].s)||false,st:true});
-  fb(ok?'ok':'no',(ok?'很棒！句子唸對了 ':'差一點！紅色的字再練習一下 ')+'（'+Math.round(best.score*100)+'%）<br>'+best.t.map((w,i)=>'<span class="w '+(best.ok[i]?'y':'n')+'">'+esc(w)+'</span>').join('')+'<span class="heard">聽到：'+esc(text)+'</span>');
+  fb(ok?'ok':'no',(ok?'很棒！句子唸對了 ':(best.extra.length&&best.ok.every(Boolean)?'差一點！多唸了字，請照句子唸 ':'差一點！紅色的字再練習一下 '))+'（'+Math.round(best.score*100)+'%）<br>'+best.t.map((w,i)=>'<span class="w '+(best.ok[i]?'y':'n')+'">'+esc(w)+'</span>').join('')+(best.extra.length?'<br>多唸的字：'+best.extra.map(w=>'<span class="w n">'+esc(w)+'</span>').join(''):'')+'<span class="heard">聽到：'+esc(text)+'</span>');
  }
  save();renderGrid();
 }
